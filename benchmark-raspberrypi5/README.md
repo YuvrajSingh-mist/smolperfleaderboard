@@ -2,6 +2,12 @@
 
 Benchmarks non-reasoning small LLMs on Raspberry Pi 5 using llama.cpp and Ollama.
 
+Published write-up: [BLOG.md](./BLOG.md) · [yuvrajsingh.io](https://yuvrajsingh.io/posts/raspberry-pi-5-tiny-llm-benchmark/)  
+Charts: [`artifacts/charts/`](./artifacts/charts/)
+
+## Report
+
+Full experiment write-up with tables and figures lives in [BLOG.md](./BLOG.md). Raw per-cell exports are on Hugging Face ([llamacpp](https://huggingface.co/datasets/YuvrajSingh9886/raspberry-pi5-benchmark-llamacpp), [ollama](https://huggingface.co/datasets/YuvrajSingh9886/raspberry-pi5-benchmark-ollama)).
 
 ## Prerequisites
 
@@ -38,22 +44,19 @@ These are set inline when the script starts Ollama — no manual configuration n
 
 ### aiperf (load generator, required)
 
-Published numbers used **aiperf 0.11.0**. From the clone root on the Pi:
-
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-uv sync
-.venv/bin/aiperf --version   # 0.11.0
+python3 -m venv ~/aiperf-env
+source ~/aiperf-env/bin/activate
+pip install aiperf
 ```
 
-Do not `pip install aiperf` from PyPI (yanked stub). The script looks for `<clone>/.venv`, then `~/venv`, then `~/aiperf-env`. Artifacts write next to this README (`./artifacts/...`). Mac-side clone/docs were checked on a MacBook Air M1 (2020) and a Mac Mini M4 (2025) 16 GB.
+The script tries `~/venv` first, then `~/aiperf-env`.
 
 ### HuggingFace CLI (for model auto-download)
 
-`uv sync` already installs `hf`. For gated models (Llama-3.2, Gemma 3):
-
 ```bash
-.venv/bin/hf auth login
+pip install huggingface_hub
+huggingface-cli login   # required for gated models (Llama-3.2, Gemma 3)
 ```
 
 Models are downloaded automatically on first run if the GGUF is missing from `~/gguf-models/`.
@@ -183,12 +186,13 @@ Results are written to `artifacts/blog-all-YYYYMMDD-HHMM/`.
 
 Power is sampled from the Pi 5 PMIC via `vcgencmd pmic_read_adc` every 500 ms. The value logged is the sum of `current × voltage` across all 12 measurable rails (dominated by `VDD_CORE`). The 5 V input rail (`EXT5V`) has no current sensor, so this is the **output-side rail sum** — it undercounts true board power by roughly the switching-regulator losses (~10–15%). All runs use the same formula, so relative tok/J comparisons between models are valid; treat absolute watt values as approximate.
 
-### Per-combo logging
+### Per-combo logging (v2 — same shape as Jetson non-reasoning v2)
 
-The PMIC logger runs **per aiperf combo** (one `ctx × gen` pair), writing to:
+The PMIC logger runs **per aiperf combo** (one `ctx × gen` pair), writing:
 
 ```
 artifacts/.../llamacpp/<model>/gen<G>/ctx<C>/power.log
+artifacts/.../llamacpp/<model>/gen<G>/ctx<C>/combo_info.json
 ```
 
 This means:
@@ -196,6 +200,4 @@ This means:
 - If a run crashes mid-sweep, completed combos keep their power data intact.
 - `--resume` re-runs only the missing combos and overwrites only those combos' power files.
 
-### Report generation fallback
-
-The report generator tries the per-combo `power.log` first. If absent, it falls back to `tegrastats.log` in the same directory (artifact dirs from before the rename), then to the run-wide `power.log` + `model_timing.log` timing windows for pre-per-combo artifact dirs — so old and new runs can be compared without manual intervention.
+`generate_report.py` reads **only** per-combo `power.log` (or a same-dir legacy `tegrastats.log`). It does **not** fall back to a run-wide log + `model_timing.log` windows. Pre-v2 artifact dirs (e.g. llama.cpp `blog-all-20260608-0153` with only a global `tegrastats.log`) need a **re-run / resume under the current script** to get valid tok/J.

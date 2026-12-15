@@ -52,13 +52,21 @@ smolperfleaderboard/
 │
 ├── benchmark-mac-mini-m4/                   # Apple Mac Mini M4, 16GB unified memory
 │   ├── README.md
-│   └── benchmark_non_reasoning.sh
+│   ├── non-reasoning-models/                # dense instruct LLMs
+│   │   ├── BLOG.md
+│   │   ├── benchmark_non_reasoning.sh
+│   │   └── artifacts/charts/
+│   └── mixture-of-experts/                  # MoE + dense baselines
+│       ├── BLOG.md
+│       ├── benchmark-moe.sh
+│       └── artifacts/charts/
 │
 ├── benchmark-raspberrypi5/                  # Raspberry Pi 5
 │   ├── README.md
 │   ├── BLOG.md
 │   ├── benchmark_all_cpu.sh
-│   └── artifacts/
+│   ├── generate_report.py
+│   └── artifacts/charts/
 │
 └── benchmark-mobile/
     └── Android/                             # OnePlus 10R (Dimensity 8100-Max) via ADB
@@ -70,11 +78,12 @@ smolperfleaderboard/
 
 | Benchmark | Hardware | Models | Report |
 |-----------|----------|--------|--------|
-| [Non-Reasoning LLM Benchmark](./benchmark-jetson-nano-orin-super/single-node/non-reasoning-models/) | Jetson Orin Nano Super 8GB | 8 tiny instruct LLMs (135M-1.2B) | [smolhub.com](https://www.smolhub.com/posts/jetson-nano-super-benchmark-non-reasoning/) · [local report](./benchmark-jetson-nano-orin-super/single-node/non-reasoning-models/benchmark_report.md) |
-| [Bonsai / Ternary-Bonsai Benchmark](./benchmark-jetson-nano-orin-super/single-node/bonsai-models/) | Jetson Orin Nano Super 8GB | Bonsai + Ternary-Bonsai (1.7B / 4B / 8B), Q1_0/Q2_0 | [smolhub.com](https://www.smolhub.com/posts/jetson-orin-nano-super-bonsai-benchmark/) · [local report](./benchmark-jetson-nano-orin-super/single-node/bonsai-models/artifacts/benchmark_report.md) |
+| [Non-Reasoning LLM Benchmark](./benchmark-jetson-nano-orin-super/single-node/non-reasoning-models/) | Jetson Orin Nano Super 8GB | 8 tiny instruct LLMs (135M-1.2B) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/jetson-nano-super-benchmark-non-reasoning/) · [local report](./benchmark-jetson-nano-orin-super/single-node/non-reasoning-models/benchmark_report.md) |
+| [Bonsai / Ternary-Bonsai Benchmark](./benchmark-jetson-nano-orin-super/single-node/bonsai-models/) | Jetson Orin Nano Super 8GB | Bonsai + Ternary-Bonsai (1.7B / 4B / 8B), Q1_0/Q2_0 | [yuvrajsingh.io](https://yuvrajsingh.io/posts/jetson-orin-nano-super-bonsai-benchmark/) · [local report](./benchmark-jetson-nano-orin-super/single-node/bonsai-models/artifacts/benchmark_report.md) |
 | [MoE RPC Cluster Benchmark](./benchmark-jetson-nano-orin-super/multi-node/mixture-of-experts/) | 3× Jetson Orin Nano Super 8GB (RPC cluster) | gpt-oss-20b, Qwen3-30B-A3B, Granite4.0-H-Small (32B-A9B) | results pending |
-
-Single-board Jetson MoE benchmarks (`single-node/mixture-of-experts/`) are planned but not yet implemented.
+| [Mac Mini M4 Dense (Non-Reasoning)](./benchmark-mac-mini-m4/non-reasoning-models/) | Mac Mini M4 16GB | dense instruct LLMs (llama.cpp / Ollama / MLX-LM) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-non-reasoning-benchmark/) · [BLOG.md](./benchmark-mac-mini-m4/non-reasoning-models/BLOG.md) · [charts](./benchmark-mac-mini-m4/non-reasoning-models/artifacts/charts/) |
+| [Mac Mini M4 MoE](./benchmark-mac-mini-m4/mixture-of-experts/) | Mac Mini M4 16GB | MoE + dense baselines (llama.cpp Metal / MLX-LM) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-moe-benchmark/) · [BLOG.md](./benchmark-mac-mini-m4/mixture-of-experts/BLOG.md) · [charts](./benchmark-mac-mini-m4/mixture-of-experts/artifacts/charts/) |
+| [Raspberry Pi 5 Tiny LLM](./benchmark-raspberrypi5/) | Raspberry Pi 5 | 8 tiny instruct LLMs (llama.cpp / Ollama) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/raspberry-pi-5-tiny-llm-benchmark/) · [BLOG.md](./benchmark-raspberrypi5/BLOG.md) · [charts](./benchmark-raspberrypi5/artifacts/charts/) |
 
 Live leaderboard: https://smolperfleaderboard.vercel.app/ (edit/setup: private [`smolperfbenchmark-leaderboard`](https://github.com/YuvrajSingh-mist/smolperfbenchmark-leaderboard) README). The older `smolperfbenchmark.vercel.app` and `smolbenchmark.vercel.app` hosts permanently redirect here.
 

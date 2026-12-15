@@ -26,6 +26,9 @@ gguf-models/
 # Benchmark artifacts (powermetrics logs, RSS logs, aiperf results, charts)
 artifacts/
 **/artifacts/
+# Keep published blog chart PNGs in git (same as Jetson bonsai)
+!**/artifacts/charts/
+!**/artifacts/charts/**
 
 # # Generated blog posts (published separately; not committed to this repo)
 # BLOG.md

@@ -1,6 +1,13 @@
 # Mac Mini M4 LLM Benchmark
 
-Throughput and energy-efficiency benchmarks for dense, instruction-tuned LLMs on a Mac Mini M4 (16 GB unified memory). Measures tok/s, TTFT, ITL, and tok/J (tokens per joule) across 10 models and 15 prompt × gen combos per model using llama.cpp and Ollama backends.
+Throughput and energy-efficiency benchmarks for dense and MoE LLMs on a Mac Mini M4 (16 GB unified memory). Measures tok/s, TTFT, ITL, and tok/J (tokens per joule) across llama.cpp (Metal), Ollama, and MLX-LM.
+
+## Reports
+
+| Suite | Write-up | Charts |
+|-------|----------|--------|
+| Dense / non-reasoning | [BLOG.md](./non-reasoning-models/BLOG.md) · [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-non-reasoning-benchmark/) | [`non-reasoning-models/artifacts/charts/`](./non-reasoning-models/artifacts/charts/) |
+| Mixture-of-Experts | [BLOG.md](./mixture-of-experts/BLOG.md) · [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-moe-benchmark/) | [`mixture-of-experts/artifacts/charts/`](./mixture-of-experts/artifacts/charts/) |
 
 ---
 
@@ -20,7 +27,7 @@ Throughput and energy-efficiency benchmarks for dense, instruction-tuned LLMs on
 
 | | |
 |---|---|
-| Board | Mac Mini M4 (2025) |
+| Board | Mac Mini M4 |
 | Chip | Apple M4 (10-core CPU, 10-core GPU, 16-core ANE) |
 | Memory | 16 GB unified (CPU + GPU + ANE share the same pool) |
 | Storage | NVMe SSD |
@@ -89,9 +96,9 @@ Decode-only energy is used because prefill is a one-time prompt cost; decode is 
 - Mac Mini M4 (or any Apple Silicon Mac with ≥ 16 GB)
 - macOS Sequoia or later
 - `sudo` access (required for `powermetrics`)
-- Python 3.11+ (uv pins 3.12 via `.python-version`)
-- `hf` CLI (comes with `uv sync` at the clone root)
-- `aiperf` **0.11.0** in `.venv` (see step 5)
+- Python 3.10+
+- `huggingface-hub` CLI (`pip install huggingface-hub`)
+- `aiperf` installed in `~/venv`
 
 ### 1. Install dependencies
 
@@ -129,28 +136,24 @@ brew install ollama
 
 ### 4. Clone this repo
 
-Clone **anywhere** — Desktop is not required:
-
 ```bash
-git clone https://github.com/YuvrajSingh-mist/smolperfleaderboard.git
-cd smolperfleaderboard
+git clone <this-repo>
+cd benchmark-mac-mini-m4
 ```
 
-### 5. Python env (`uv`)
+### 5. Set up the shared venv
 
-All Python tools live in `.venv/` at the **clone root**. From that root:
+All Python tools (aiperf, huggingface_hub) live in one shared venv at `~/Desktop/smolbenchmark/venv/`:
 
 ```bash
-brew install uv    # if needed; uv bundles its own Python (Homebrew CPython is broken on macOS 15)
-uv sync --extra mac
-.venv/bin/aiperf --version   # must print 0.11.0
+cd ~/Desktop/smolbenchmark
+python3 -m venv venv
+source venv/bin/activate
+pip install -U pip
+pip install -U "huggingface_hub"
 ```
-
-That installs the locked **aiperf 0.11.0** (`44addf0`), `hf`, chart libs, and `mlx-lm`. Do not `pip install aiperf` from PyPI (yanked stub). Scripts find `.venv` automatically.
 
 The benchmark script uses `hf download` to pull GGUFs on first run. Note: `huggingface_hub` ≥1.0 ships the CLI as `hf`, not `huggingface-cli`.
-
-Tested on **MacBook Air M1 (2020)** and **Mac Mini M4 (2025), 16 GB**.
 
 ### 6. Authenticate with Hugging Face (required for gated models)
 
@@ -168,26 +171,43 @@ Steps:
 3. Log in from this machine:
 
 ```bash
-.venv/bin/hf auth login
+~/Desktop/smolbenchmark/venv/bin/hf auth login
 # paste your token when prompted
 ```
 
 This saves the token to `~/.cache/huggingface/token`, which `hf`, `aiperf`, and `transformers` all read automatically — no `--add-to-git-credential` or manual `HF_TOKEN` export needed for local use.
+
+### 7. Install aiperf
+
+The `aiperf` package on PyPI (`pip install aiperf`) is a yanked non-functional placeholder — do not use it. Install from the real source into the repo's shared venv:
+
+```bash
+cd ~/Desktop/smolbenchmark
+source venv/bin/activate
+pip install "aiperf @ git+https://github.com/ai-dynamo/aiperf.git"
+```
+
+Verify:
+
+```bash
+~/Desktop/smolbenchmark/venv/bin/aiperf --version
+# should print 0.11.0 or later
+```
 
 ---
 
 ## Running Benchmarks
 
 ```bash
-cd benchmark-mac-mini-m4/non-reasoning-models
 bash benchmark_non_reasoning.sh [OPTIONS]
 ```
 
-The script auto-relaunches inside tmux. Attach with `tmux attach -t non-reasoning-bench`. You can also start tmux yourself:
+Run inside `tmux` for long sessions — the full sweep takes several hours:
 
 ```bash
 tmux new-session -d -s bench && \
-tmux send-keys -t bench "cd /path/to/smolperfleaderboard/benchmark-mac-mini-m4/non-reasoning-models && bash benchmark_non_reasoning.sh" Enter && \
+tmux send-keys -t bench "cd ~/Desktop/smolbenchmark/benchmark-mac-mini-m4 && \
+bash benchmark_non_reasoning.sh" Enter && \
 tmux attach -t bench
 ```
 
