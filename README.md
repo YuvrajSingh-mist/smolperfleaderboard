@@ -68,6 +68,14 @@ smolperfleaderboard/
 │   ├── generate_report.py
 │   └── artifacts/charts/
 │
+├── benchmark-rtx4050-laptop/                # NVIDIA RTX 4050 Laptop 6 GB
+│   └── single-node/
+│       ├── BLOG.md
+│       ├── README.md
+│       ├── benchmark.sh
+│       ├── generate_combined_charts.py
+│       └── artifacts/charts/
+│
 └── benchmark-mobile/
     └── Android/                             # OnePlus 10R (Dimensity 8100-Max) via ADB
         ├── README.md
@@ -84,6 +92,7 @@ smolperfleaderboard/
 | [Mac Mini M4 Dense (Non-Reasoning)](./benchmark-mac-mini-m4/non-reasoning-models/) | Mac Mini M4 16GB | dense instruct LLMs (llama.cpp / Ollama / MLX-LM) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-non-reasoning-benchmark/) · [BLOG.md](./benchmark-mac-mini-m4/non-reasoning-models/BLOG.md) · [charts](./benchmark-mac-mini-m4/non-reasoning-models/artifacts/charts/) |
 | [Mac Mini M4 MoE](./benchmark-mac-mini-m4/mixture-of-experts/) | Mac Mini M4 16GB | MoE + dense baselines (llama.cpp Metal / MLX-LM) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/mac-mini-m4-moe-benchmark/) · [BLOG.md](./benchmark-mac-mini-m4/mixture-of-experts/BLOG.md) · [charts](./benchmark-mac-mini-m4/mixture-of-experts/artifacts/charts/) |
 | [Raspberry Pi 5 Tiny LLM](./benchmark-raspberrypi5/) | Raspberry Pi 5 | 8 tiny instruct LLMs (llama.cpp / Ollama) | [yuvrajsingh.io](https://yuvrajsingh.io/posts/raspberry-pi-5-tiny-llm-benchmark/) · [BLOG.md](./benchmark-raspberrypi5/BLOG.md) · [charts](./benchmark-raspberrypi5/artifacts/charts/) |
+| [RTX 4050 Laptop GPU suite](./benchmark-rtx4050-laptop/single-node/) | RTX 4050 Laptop 6 GB | 13 models — llama.cpp / Ollama / ExLlamaV3 (`--suite gpu`) | [BLOG.md](./benchmark-rtx4050-laptop/single-node/BLOG.md) · [charts](./benchmark-rtx4050-laptop/single-node/artifacts/charts/) |
 
 Live leaderboard: https://smolperfleaderboard.vercel.app/ (edit/setup: private [`smolperfbenchmark-leaderboard`](https://github.com/YuvrajSingh-mist/smolperfbenchmark-leaderboard) README). The older `smolperfbenchmark.vercel.app` and `smolbenchmark.vercel.app` hosts permanently redirect here.
 
