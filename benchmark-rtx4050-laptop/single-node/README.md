@@ -12,8 +12,10 @@ Single-node multi-backend sweep (`llama.cpp` CUDA `SM_89`, **Ollama**, **ExLlama
   - `ps -o rss=` at 50 ms on the active server PID (system RAM RSS)
 
 ## Metrics
-- **Output `tok/J` (decode-phase):** `OSL_p50 / (decode_power_W × p50_decode_s)`, classifying `nvidia-smi` samples using `request_ack_ns` → `request_end_ns` from `profile_export.jsonl`.
-- **Speed / latency:** `aiperf` p50 (`tok/s`, `TTFT`, `ITL`, `E2E`) over 20 requests at concurrency 1.
+
+- **Speed / latency:** aiperf p50 (`tok/s`, `TTFT`, `ITL`, `E2E`), 20 requests, concurrency 1.
+- **Power:** median `nvidia-smi power.draw` in decode windows (`profile_export.jsonl`) — **GPU only**, not laptop wall.
+- **tok/J (decode-phase):** `OSL_p50 / (decode_power_W × p50_decode_s)`.
 
 ### Sweep
 
@@ -97,7 +99,7 @@ export EXL3_DIR=$HOME/exl3-models
 
 Official Tabby path: install **TabbyAPI** with `pip install -U ".[cu12]"`, which pulls a **prebuilt** `exllamav3` wheel from **`https://github.com/turboderp-org/exllamav3`** (not the old `turboderp/exllamav3` name). Do **not** `pip install exllamav3` from bare PyPI — that ships sources and triggers a long CUDA JIT.
 
-**Official ExLlama rows** use only models in `EXL3_SOURCES` on **stock exllamav3 1.7.x** (no wheel edits). Preflight pins **`tokenizers>=0.21.0,<0.22.0`** in the Tabby venv so exllamav3 1.7.x can call `no_truncation()`. Models with no stock-loader pack (LFM2.5-2.6B U16 trellis, Ling EXL3) are in **`SKIPPED.md`** — do not publish them to the leaderboard or HF.
+**Official ExLlama rows** use only models in `EXL3_SOURCES` on **stock exllamav3 1.7.x** (no wheel edits). Preflight pins **`tokenizers>=0.21.0,<0.22.0`** in the Tabby venv. Do not publish **LFM2.5-2.6B** (U16 trellis pack) or **Ling-3.0-tiny** (EXL3 forward broken on stock wheel) to the leaderboard or HF.
 
 During `benchmark.sh` preflight, `ensure_tabbyapi` (`engines/exllamav3.sh`) installs Tabby `.[cu12]`, verifies `exllamav3_ext`, and applies the tokenizers pin. Log: `/tmp/exllama_import.log`.
 
@@ -105,7 +107,7 @@ Optional paths: `TABBYAPI_DIR` (`~/tabbyAPI`), `EXL3_DIR` (`~/exl3-models`).
 
 Gap cells: `bash benchmark.sh --backend <backend> --resume <artifact-dir> --only <substring>`.
 
-ExLlama **publishable** target is **48** cells (**5** models in `EXL3_SOURCES` × **12** combos). Ling and LFM2.5-2.6B ExLlama are out of scope (see **`SKIPPED.md`**). Artifact dirs may still contain extra experimental `exllamav3/` trees — exclude them from HF/leaderboard ingest.
+ExLlama **publishable** target is **48** cells (**5** models in `EXL3_SOURCES` × **12** combos). Artifact dirs may still contain extra experimental `exllamav3/` trees — exclude them from HF/leaderboard ingest.
 
 Repo-root `tools/` and any temporary files under `single-node/scripts/` are **local-only** (not in git). After a full run, `scripts/rtx4050_cleanup_ops.sh <artifact-dir>` deletes one-off queue/finish helpers when **156** Ollama + **48** publishable ExLlama cells are present.
 
@@ -152,7 +154,7 @@ This sweep is a **non-reasoning throughput** run. Dense models are plain instruc
 
 **In harness today (hybrid):** LFM2.5-8B-A1B, Mellum2.1-12B-A2.5B-Thinking, **gpt-oss-20b**, **gemma3-12b-it** (4 models × 12 cells × 2 backends = **96 cells** when all run).
 
-**Model shortlist (HF Q4_K_M sizes, smoke policy):** see [`HYBRID_CANDIDATES.md`](HYBRID_CANDIDATES.md). **Not for 6+8 GB:** 30B-class MoE (Qwen3-30B-A3B, Nemotron-30B-A3B, Granite-H-Small — 18–22 GB weights alone).
+**Not for 6+8 GB hybrid:** 30B-class MoE (Qwen3-30B-A3B, Nemotron-30B-A3B, Granite-H-Small — ~18–22 GB Q4 weights alone).
 
 | Model | `-ngl` / Ollama `num_gpu` | Notes |
 |--------|---------------------------|--------|
