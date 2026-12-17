@@ -3,6 +3,7 @@ title: 'GPU Suite Benchmark: NVIDIA RTX 4050 Laptop 6 GB'
 date: 2026-12-16
 permalink: /posts/rtx4050-laptop-gpu-suite-benchmark/
 author_profile: false
+published: false
 excerpt: "Thirteen small open models on a 6 GB RTX 4050 laptop under llama.cpp, Ollama v0.40.22, and ExLlamaV3. Ternary-Bonsai-2-2B hits 142 tok/s at the long cell; GGUF backends track within ~3% except Granite-4.1-3B on Ollama at 30K context."
 tags:
   - NVIDIA
@@ -37,7 +38,7 @@ tags:
 | Ollama | [`YuvrajSingh9886/rtx4050-laptop-benchmark-ollama-gpu`](https://huggingface.co/datasets/YuvrajSingh9886/rtx4050-laptop-benchmark-ollama-gpu) | 13 | 155 |
 | ExLlamaV3 | [`YuvrajSingh9886/rtx4050-laptop-benchmark-exllamav3-gpu`](https://huggingface.co/datasets/YuvrajSingh9886/rtx4050-laptop-benchmark-exllamav3-gpu) | 4 | 48 |
 
-ExLlama rows are **stock wheel only** (`lfm3-1.7b`, `qwen3.5-2b`, `qwen3.5-4b`, `trinity-nano`). Other models have no fair EXL3-4bpw pack or fail on stock exllamav3 — see [`SKIPPED.md`](SKIPPED.md).
+ExLlama rows are **stock wheel only** (`lfm3-1.7b`, `qwen3.5-2b`, `qwen3.5-4b`, `trinity-nano`, `lfm2.5-8b-a1b`). LFM2.5-2.6B / Ling EXL3 are not leaderboard-eligible (see README).
 
 <a id="table-s1"></a>
 **Table S.1: Local artifact coverage**
